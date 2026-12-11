@@ -1,0 +1,10 @@
+# Dependencies (re-created by "npm install")
+node_modules/
+
+# YOUR SETTINGS AND STREAM KEYS — never commit these
+data/
+*.tmp
+
+# OS clutter
+.DS_Store
+Thumbs.db

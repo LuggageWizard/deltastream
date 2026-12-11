@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deltastream: stream once, go live everywhere</title>
+  <meta name="description" content="Free, open-source, Restream-style multistreaming relay for OBS on Windows. Stream once to YouTube, Twitch and Kick, and read all three chats side by side.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #0f1117; --panel: #181b24; --text: #e8e9ee; --muted: #9aa0ae; --border: #2b3040;
+      --a: #7c5cff; --b: #2dd4bf; --twitch: #9146ff; --youtube: #ff0033; --kick: #53fc18;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    a { color: var(--b); }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 1.25rem; }
+    header.hero { text-align: center; padding: 4.5rem 0 3rem; background: radial-gradient(60% 80% at 50% 0%, rgba(124,92,255,.25), transparent); }
+    header.hero img { width: 112px; height: 112px; filter: drop-shadow(0 10px 30px rgba(124,92,255,.35)); }
+    h1 { font-size: 2.6rem; margin: .8rem 0 .3rem; letter-spacing: -.02em; }
+    .tag { font-size: 1.2rem; color: var(--muted); margin: 0 auto 1.8rem; max-width: 620px; }
+    .btns { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: .75rem 1.3rem; border-radius: 10px; text-decoration: none; font-weight: 650; border: 1px solid var(--border); color: var(--text); }
+    .btn.primary { background: linear-gradient(135deg, var(--a), var(--b)); border: 0; color: #fff; }
+    section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.5rem; margin: 0 0 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.2rem; }
+    .card h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--muted); }
+    .flow { display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; font-weight: 650; margin: 1.5rem 0 .5rem; }
+    .flow .box { background: var(--panel); border: 1px solid var(--border); padding: .5rem .9rem; border-radius: 8px; }
+    .flow .outs { display: flex; flex-direction: column; gap: .35rem; }
+    .flow .tw { border-color: var(--twitch); } .flow .yt { border-color: var(--youtube); } .flow .kk { border-color: var(--kick); }
+    .note { background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.35); border-radius: 12px; padding: 1rem 1.2rem; }
+    ol.steps { padding-left: 1.3rem; }
+    ol.steps li { margin: .55rem 0; }
+    code { background: var(--panel); border: 1px solid var(--border); padding: .08rem .4rem; border-radius: 6px; font-size: .92em; }
+    pre { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: .9rem 1rem; overflow: auto; }
+    footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; color: var(--muted); text-align: center; font-size: .95rem; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <img src="icon.svg" alt="Deltastream icon">
+      <h1>Deltastream</h1>
+      <p class="tag">Stream once from OBS. Go live on YouTube, Twitch and Kick at the same time, and read all three chats side by side. Free, open source, and running on your own PC.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/LuggageWizard/deltastream/archive/refs/heads/main.zip">Download ZIP</a>
+        <a class="btn" href="https://github.com/LuggageWizard/deltastream">View on GitHub</a>
+        <a class="btn" href="#quick-start">Quick start</a>
+      </div>
+      <div class="flow" aria-label="OBS sends one stream to Deltastream, which forwards it to Twitch, YouTube and Kick">
+        <span class="box">OBS</span><span>→</span><span class="box">Deltastream</span><span>→</span>
+        <span class="outs"><span class="box tw">Twitch</span><span class="box yt">YouTube</span><span class="box kk">Kick</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="why">
+      <h2>Why I built this</h2>
+      <p>I'm a new streamer: a pixel-art PNGtuber with no camera, playing games like Magic: The Gathering. I wanted to go live on YouTube, Twitch and Kick at the same time without paying for a cloud service.</p>
+      <p>I also wanted one place to read all three chats side by side, while showing <b>only Twitch chat on stream</b>, to respect Twitch's simulcasting rules.</p>
+      <p>And I wanted to understand how tools like Restream actually work under the hood: RTMP ingest, fanning one stream out with ffmpeg without re-encoding, and the platforms' rules. So I built my own, with automated tests, an end-to-end relay test and an independent security review.</p>
+      <div class="note">
+        <b>Honest status:</b> for my own streams I currently use established free tools, because they're battle-tested:
+        <a href="https://github.com/sorayuki/obs-multi-rtmp">obs-multi-rtmp</a> (an OBS plugin) for multistreaming and
+        <a href="https://github.com/steveseguin/social_stream">Social Stream Ninja</a> for combined chat.
+        Deltastream is a learning and portfolio project and hasn't yet been tested on Windows against the live platforms.
+      </div>
+      <p style="color:var(--muted)">— LuggageWizard</p>
+    </section>
+
+    <section>
+      <h2>What it does</h2>
+      <div class="grid" style="margin-bottom:1rem">
+        <div class="card"><h3>Dashboard</h3><p><code>localhost:3939</code>: keys (masked), on/off switches, Go Live, live status, bitrate and uptime.</p></div>
+        <div class="card"><h3>3-column chat</h3><p><code>/chat</code>: Twitch | YouTube | Kick side by side, private to you, works as an OBS dock.</p></div>
+        <div class="card"><h3>Twitch overlay</h3><p><code>/overlay/twitch</code>: transparent chat box for an OBS Browser source.</p></div>
+        <div class="card"><h3>The relay</h3><p>OBS streams once. Deltastream forwards the identical stream to each platform you switch on.</p></div>
+      </div>
+      <div class="grid">
+        <div class="card"><h3>One OBS output</h3><p>Point OBS at Deltastream once. No plugins, no second encoder.</p></div>
+        <div class="card"><h3>No re-encoding</h3><p>The stream is copied as-is to every platform: near-zero CPU, identical quality everywhere.</p></div>
+        <div class="card"><h3>Keeps going</h3><p>If one platform drops, the others stay live. If the relay stops, it restarts itself.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>The honest trade-off</h2>
+      <div class="note">
+        Cloud services like Restream take one upload and copy it on their servers. Deltastream runs on <b>your</b> PC, so it uploads
+        <b>one copy per platform</b>: 3 platforms × 6,000 kbps ≈ 18 Mbps upload. That's easy on a fast connection, but too much on a slow one.
+        In exchange you get one OBS output, no re-encode, one place for keys and status, and a free combined chat.
+      </div>
+    </section>
+
+    <section id="quick-start">
+      <h2>Quick start (Windows)</h2>
+      <ol class="steps">
+        <li>Install <b>Node.js LTS</b> (version 20 or newer) from <a href="https://nodejs.org">nodejs.org</a>. Keep the default installer options.</li>
+        <li><a href="https://github.com/LuggageWizard/deltastream/archive/refs/heads/main.zip">Download the ZIP</a>, right-click it and choose <b>Extract All…</b></li>
+        <li>Double-click <code>start.bat</code>. The first run downloads what it needs (including ffmpeg), then opens the dashboard at <code>http://localhost:3939</code>.</li>
+        <li>Paste your YouTube, Twitch and/or Kick stream keys, tick the platforms you want, and click <b>Save settings</b>.</li>
+        <li>In OBS: <b>Settings → Stream → Service: Custom</b>, Server <code>rtmp://127.0.0.1:1935/live</code>, Stream Key <code>obs</code>.</li>
+        <li>Click <b>Go Live</b> in the dashboard, then <b>Start Streaming</b> in OBS.</li>
+      </ol>
+      <p>Prefer a terminal? Run this inside the folder:</p>
+      <pre><code>npm ci
+npm start</code></pre>
+      <p>The <a href="https://github.com/LuggageWizard/deltastream#readme">README</a> walks through every step from zero, plus recommended OBS settings, chat setup, platform rules and troubleshooting.</p>
+    </section>
+
+    <section>
+      <h2>Known limitations</h2>
+      <ul>
+        <li><b>Kick chat is unofficial.</b> It uses kick.com's own behind-the-scenes connection, which may change without notice.</li>
+        <li><b>YouTube chat needs an API key</b> and has a daily quota, roughly 3 hours of chat per day.</li>
+        <li><b>A dropped platform stays off until "Retry failed"</b>, which briefly interrupts all platforms.</li>
+        <li><b>Status is a best guess</b> based on ffmpeg's messages.</li>
+        <li><b>No upload savings</b> compared with cloud Restream: one copy is uploaded per platform.</li>
+        <li><b>Not yet tested on Windows</b> against the live platforms.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Security notes</h2>
+      <ul>
+        <li><b>Keys stay local:</b> saved only on your PC, masked in the dashboard, scrubbed from logs.</li>
+        <li><b>Encrypted ingest:</b> YouTube and Twitch default to <code>rtmps://</code>, and Kick is always rtmps. Server certificates are verified by default.</li>
+        <li><b>Localhost-only server:</b> the dashboard listens on 127.0.0.1 only and refuses requests from other websites.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Good to know</h2>
+      <div class="grid">
+        <div class="card"><h3>Twitch rules</h3><p>Simulcasting is allowed if Twitch quality is equal or better (Deltastream sends the identical stream) and you don't point viewers to other platforms on stream.</p></div>
+        <div class="card"><h3>Kick chat is unofficial</h3><p>Kick has no public chat API. Deltastream uses the same connection kick.com does, which may change without notice.</p></div>
+        <div class="card"><h3>YouTube chat is optional</h3><p>Needs a free YouTube Data API key and has a daily quota (roughly a few hours of chat per day).</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Made by <a href="https://github.com/LuggageWizard">LuggageWizard</a> · MIT License ·
+      <a href="https://github.com/LuggageWizard/deltastream">Source on GitHub</a><br>
+      Not affiliated with YouTube, Twitch, Kick, Restream or OBS.
+    </div>
+  </footer>
+</body>
+</html>

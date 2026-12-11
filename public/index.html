@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deltastream</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="topbar">
+    <img src="/icon.svg" alt="">
+    <h1>Deltastream</h1>
+    <nav>
+      <a href="/chat" target="_blank">Open chat (3 columns)</a>
+      <a href="/overlay/twitch" target="_blank">Twitch overlay</a>
+    </nav>
+  </div>
+
+  <main class="dash">
+    <!-- ===== Go Live ===== -->
+    <section class="card wide">
+      <h2>Relay</h2>
+      <div class="golive">
+        <button id="liveBtn" class="primary big" type="button">Go Live</button>
+        <button id="retryBtn" type="button" title="Restart the relay to reconnect destinations that failed. OBS will reconnect automatically after a few seconds.">Retry failed</button>
+        <div class="stat"><b id="relayState">stopped</b><span>status</span></div>
+        <div class="stat"><b id="bitrate">0 kbps</b><span>bitrate (per platform)</span></div>
+        <div class="stat"><b id="uptime">0:00:00</b><span>uptime</span></div>
+        <div class="stat"><b id="restarts">0</b><span>auto-restarts</span></div>
+      </div>
+      <div id="relayMsg" class="msg"></div>
+      <p class="hint">
+        "Go Live" makes Deltastream ready and waiting. Then press <b>Start Streaming</b> in OBS
+        with Server <code id="obsServer">rtmp://127.0.0.1:1935/live</code> and Stream Key <code id="obsKey">obs</code>.
+        Upload used ≈ your OBS bitrate × number of platforms switched on.
+      </p>
+    </section>
+
+    <!-- ===== Destinations ===== -->
+    <section class="card" data-dest="twitch">
+      <h2><span class="dot" style="background:var(--twitch)"></span>Twitch <span class="pill" data-pill>off</span></h2>
+      <label class="toggle"><input type="checkbox" data-field="enabled"> Stream to Twitch</label>
+      <label>Ingest server</label>
+      <div class="row">
+        <select id="twitchIngest"><option value="rtmps://live.twitch.tv:443/app">Automatic, encrypted (live.twitch.tv)</option></select>
+        <button class="shrink" id="loadIngests" type="button" title="Load Twitch's list of regional servers">Load list</button>
+      </div>
+      <input type="text" data-field="server" spellcheck="false" style="margin-top:.4rem">
+      <label>Stream key <span class="saved-key" data-saved></span></label>
+      <div class="row"><input type="password" data-field="key" autocomplete="off" placeholder="Paste from Twitch → Creator Dashboard → Settings → Stream"><button class="shrink" data-clear type="button">Remove</button></div>
+      <div class="msg" data-msg></div>
+    </section>
+
+    <section class="card" data-dest="youtube">
+      <h2><span class="dot" style="background:var(--youtube)"></span>YouTube <span class="pill" data-pill>off</span></h2>
+      <label class="toggle"><input type="checkbox" data-field="enabled"> Stream to YouTube</label>
+      <label>Ingest server</label>
+      <input type="text" data-field="server" spellcheck="false">
+      <label>Stream key <span class="saved-key" data-saved></span></label>
+      <div class="row"><input type="password" data-field="key" autocomplete="off" placeholder="Paste from YouTube Studio → Go live → Stream key"><button class="shrink" data-clear type="button">Remove</button></div>
+      <div class="msg" data-msg></div>
+    </section>
+
+    <section class="card" data-dest="kick">
+      <h2><span class="dot" style="background:var(--kick)"></span>Kick <span class="pill" data-pill>off</span></h2>
+      <label class="toggle"><input type="checkbox" data-field="enabled"> Stream to Kick</label>
+      <label>Stream URL (from your Kick dashboard, starts with rtmps://)</label>
+      <input type="text" data-field="server" spellcheck="false" placeholder="rtmps://xxxxxxxx.global-contribute.live-video.net:443/app/">
+      <label>Stream key <span class="saved-key" data-saved></span></label>
+      <div class="row"><input type="password" data-field="key" autocomplete="off" placeholder="Paste from Kick → Dashboard → Settings → Stream URL & Key"><button class="shrink" data-clear type="button">Remove</button></div>
+      <div class="msg" data-msg></div>
+    </section>
+
+    <!-- ===== Chat ===== -->
+    <section class="card">
+      <h2>Chat settings</h2>
+      <label>Twitch channel name <span class="pill" data-chatpill="twitch"></span></label>
+      <input type="text" id="twitchChannel" placeholder="yourname" spellcheck="false">
+      <label>Kick channel name <span class="pill" data-chatpill="kick"></span></label>
+      <input type="text" id="kickChannel" placeholder="yourname" spellcheck="false">
+      <label>Kick chatroom id (only if the automatic lookup fails)</label>
+      <input type="text" id="kickChatroom" placeholder="e.g. 1234567" spellcheck="false">
+      <p class="hint">README → "Finding your Kick chatroom id" explains how.</p>
+      <label>YouTube Data API key (optional) <span class="saved-key" id="ytKeySaved"></span> <span class="pill" data-chatpill="youtube"></span></label>
+      <div class="row"><input type="password" id="ytApiKey" autocomplete="off" placeholder="AIza…"><button class="shrink" id="ytKeyClear" type="button">Remove</button></div>
+      <label>YouTube live video link or id (recommended, cheapest on quota)</label>
+      <input type="text" id="ytVideo" placeholder="https://youtube.com/live/xxxxxxxxxxx" spellcheck="false">
+      <label>…or YouTube channel id (uses much more quota)</label>
+      <input type="text" id="ytChannel" placeholder="UCxxxxxxxxxxxxxxxxxxxxxx" spellcheck="false">
+      <div class="row" style="margin-top:.8rem">
+        <button id="chatRestart" type="button">Reconnect chats</button>
+        <a class="shrink" href="/chat" target="_blank">Open chat →</a>
+      </div>
+      <div class="msg" id="chatMsg"></div>
+    </section>
+
+    <!-- ===== Advanced ===== -->
+    <section class="card">
+      <h2>Advanced</h2>
+      <label>OBS ingest port</label>
+      <input type="number" id="ingestPort" min="1" max="65535">
+      <label>OBS stream key (any word; must match OBS)</label>
+      <input type="text" id="ingestKey" spellcheck="false">
+      <label class="toggle" style="margin-top:.8rem"><input type="checkbox" id="tlsVerify"> Check platform TLS certificates (rtmps)</label>
+      <p class="hint" id="tlsWarn" style="color:var(--bad);display:none">
+        Certificate checks are OFF. Your stream is still encrypted, but Deltastream can't confirm it's talking to the real
+        YouTube/Twitch/Kick, so a fake server on a hostile network could capture your stream key. Only turn this off if
+        rtmps destinations fail with "TLS certificate check failed" (see README).
+      </p>
+      <p class="hint" id="ffmpegInfo"></p>
+      <p class="hint">To use your own ffmpeg, set the <code>DELTASTREAM_FFMPEG</code> environment variable to its full path (see README). For safety this can't be changed from this page.</p>
+      <p class="hint">Settings are saved on this PC only, in <code id="dataFile">data/config.json</code>.</p>
+      <details>
+        <summary>Relay log (keys are hidden)</summary>
+        <pre class="log" id="log"></pre>
+      </details>
+    </section>
+
+    <section class="card wide">
+      <div class="row">
+        <button id="saveBtn" class="primary" type="button">Save settings</button>
+        <div id="saveMsg" class="msg"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/dashboard.js"></script>
+</body>
+</html>

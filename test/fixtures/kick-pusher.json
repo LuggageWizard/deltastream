@@ -1,0 +1,8 @@
+[
+  {"event":"App\\Events\\ChatMessageEvent","data":"{\"id\":\"9f1c2d3e-0000-4000-8000-000000000001\",\"chatroom_id\":1234567,\"content\":\"gg [emote:37226:KEKW] nice\",\"type\":\"message\",\"created_at\":\"2026-12-11T07:00:00+00:00\",\"sender\":{\"id\":555,\"username\":\"KickViewer\",\"slug\":\"kickviewer\",\"identity\":{\"color\":\"#E9113C\",\"badges\":[{\"type\":\"subscriber\",\"text\":\"Subscriber\",\"count\":3}]}}}","channel":"chatrooms.1234567.v2"},
+  {"event":"App\\Events\\MessageDeletedEvent","data":"{\"id\":\"x\",\"message\":{\"id\":\"9f1c2d3e-0000-4000-8000-000000000001\"}}","channel":"chatrooms.1234567.v2"},
+  {"event":"App\\Events\\UserBannedEvent","data":"{\"id\":\"y\",\"user\":{\"id\":555,\"username\":\"KickViewer\",\"slug\":\"kickviewer\"}}","channel":"chatrooms.1234567.v2"},
+  {"event":"App\\Events\\ChatroomClearEvent","data":"{\"id\":\"z\"}","channel":"chatrooms.1234567.v2"},
+  {"event":"pusher:connection_established","data":"{\"socket_id\":\"1.2\",\"activity_timeout\":120}"},
+  {"event":"App\\Events\\ChatMessageEvent","data":"not json"}
+]

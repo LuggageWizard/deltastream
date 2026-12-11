@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deltastream Chat</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<!-- Private chat viewer: Twitch | YouTube | Kick. Meant for you (e.g. an OBS dock), not for the stream. -->
+<body class="chat-page">
+  <div class="chat-grid">
+    <section class="chat-col" data-platform="twitch">
+      <header>Twitch <span class="status">…</span></header>
+      <div class="chat-list"></div>
+      <button class="jump" type="button">New messages ↓</button>
+    </section>
+    <section class="chat-col" data-platform="youtube">
+      <header>YouTube <span class="status">…</span></header>
+      <div class="chat-list"></div>
+      <button class="jump" type="button">New messages ↓</button>
+    </section>
+    <section class="chat-col" data-platform="kick">
+      <header>Kick <span class="status">…</span></header>
+      <div class="chat-list"></div>
+      <button class="jump" type="button">New messages ↓</button>
+    </section>
+  </div>
+  <script src="/chat-render.js"></script>
+  <script src="/chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+/* app.css — styles for the dashboard and the 3-column chat page.
+   Colors live in CSS variables at the top so they're easy to change. */
+:root {
+  --bg: #0f1117;
+  --panel: #181b24;
+  --panel-2: #20242f;
+  --text: #e8e9ee;
+  --muted: #9aa0ae;
+  --border: #2b3040;
+  --accent: #7c5cff;
+  --accent-2: #2dd4bf;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --twitch: #9146ff;
+  --youtube: #ff0033;
+  --kick: #53fc18;
+  --radius: 10px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); }
+a { color: var(--accent-2); }
+h1, h2, h3 { margin: 0 0 .5rem; font-weight: 650; }
+button, input, select { font: inherit; color: inherit; }
+button {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+  padding: .45rem .9rem; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.danger { background: var(--bad); border-color: var(--bad); color: #1a0606; font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=password], input[type=number], select {
+  width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: .45rem .6rem;
+}
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+label { display: block; color: var(--muted); font-size: 12px; margin: .6rem 0 .2rem; }
+.hint { color: var(--muted); font-size: 12px; margin: .25rem 0 0; }
+.row { display: flex; gap: .5rem; align-items: center; }
+.row > * { flex: 1; }
+.row > .shrink { flex: 0 0 auto; }
+
+/* ---------- dashboard ---------- */
+.topbar { display: flex; align-items: center; gap: .75rem; padding: .9rem 1.25rem; border-bottom: 1px solid var(--border); }
+.topbar img { width: 32px; height: 32px; }
+.topbar h1 { font-size: 18px; margin: 0; }
+.topbar nav { margin-left: auto; display: flex; gap: 1rem; }
+main.dash { max-width: 1100px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; }
+.card.wide { grid-column: 1 / -1; }
+.card h2 { font-size: 15px; display: flex; align-items: center; gap: .5rem; }
+.card h2 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.golive { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.golive .big { font-size: 16px; padding: .7rem 1.4rem; }
+.stat { background: var(--panel-2); border-radius: 8px; padding: .4rem .8rem; min-width: 110px; }
+.stat b { display: block; font-size: 16px; }
+.stat span { color: var(--muted); font-size: 12px; }
+.pill { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: 12px; background: var(--panel-2); color: var(--muted); }
+.pill.live, .pill.connected { background: rgba(52,211,153,.15); color: var(--ok); }
+.pill.connecting, .pill.waiting, .pill.receiving, .pill.waiting_for_obs, .pill.restarting, .pill.reconnecting { background: rgba(251,191,36,.15); color: var(--warn); }
+.pill.error { background: rgba(248,113,113,.15); color: var(--bad); }
+.toggle { display: flex; align-items: center; gap: .5rem; color: var(--text); font-size: 14px; margin: 0; cursor: pointer; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
+.msg { margin-top: .5rem; color: var(--muted); font-size: 12px; min-height: 1em; word-break: break-word; }
+.msg.err { color: var(--bad); }
+pre.log { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: .6rem; max-height: 240px; overflow: auto; font-size: 11px; white-space: pre-wrap; margin: .5rem 0 0; }
+details summary { cursor: pointer; color: var(--muted); }
+code { background: var(--panel-2); padding: .05rem .35rem; border-radius: 5px; }
+.saved-key { color: var(--ok); font-size: 12px; }
+
+/* ---------- chat page (3 columns) ---------- */
+body.chat-page { height: 100vh; overflow: hidden; }
+.chat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: 100vh; }
+.chat-col { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--border); position: relative; }
+.chat-col:last-child { border-right: 0; }
+.chat-col header { padding: .45rem .7rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: .5rem; }
+.chat-col[data-platform=twitch] header { background: var(--twitch); }
+.chat-col[data-platform=youtube] header { background: var(--youtube); }
+.chat-col[data-platform=kick] header { background: var(--kick); color: #0b1a05; }
+.chat-col header .status { margin-left: auto; font-weight: 400; font-size: 11px; opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+.chat-list { flex: 1; overflow-y: auto; padding: .4rem .6rem; }
+.chat-empty { color: var(--muted); padding: 1rem .2rem; font-size: 13px; }
+.jump { position: absolute; bottom: .7rem; left: 50%; transform: translateX(-50%); display: none; background: var(--accent); color: #fff; border: 0; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+.jump.show { display: block; }
+@media (max-width: 700px) { .chat-grid { grid-template-columns: 1fr; grid-auto-rows: minmax(0, 1fr); } }
+
+/* one chat line (shared with overlay) */
+.line { padding: .18rem 0; word-wrap: break-word; overflow-wrap: anywhere; }
+.line .time { color: var(--muted); font-size: 11px; margin-right: .35rem; font-variant-numeric: tabular-nums; }
+.line .user { font-weight: 700; }
+.line .text { margin-left: .25rem; }
+.line.action .text { font-style: italic; }
+.line img.emote { height: 1.6em; vertical-align: middle; margin: -.3em .05em; }
+.line .badge { font-size: 10px; text-transform: uppercase; background: var(--panel-2); color: var(--muted); padding: 0 .3rem; border-radius: 4px; margin-right: .25rem; }
+.line .superchat { background: var(--warn); color: #000; border-radius: 4px; padding: 0 .3rem; margin-right: .3rem; font-size: 12px; }

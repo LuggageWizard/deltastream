@@ -1,0 +1,11 @@
+{
+  "kind": "youtube#liveChatMessageListResponse",
+  "nextPageToken": "GO1",
+  "pollingIntervalMillis": 2500,
+  "items": [
+    {"kind":"youtube#liveChatMessage","id":"yt-msg-1","snippet":{"type":"textMessageEvent","liveChatId":"LC1","authorChannelId":"UCabc","publishedAt":"2026-12-11T07:00:00.000Z","hasDisplayContent":true,"displayMessage":"first! <b>not html</b>","textMessageDetails":{"messageText":"first! <b>not html</b>"}},"authorDetails":{"channelId":"UCabc","displayName":"YT Viewer","isVerified":false,"isChatOwner":false,"isChatSponsor":true,"isChatModerator":true}},
+    {"kind":"youtube#liveChatMessage","id":"yt-msg-2","snippet":{"type":"superChatEvent","liveChatId":"LC1","authorChannelId":"UCdef","publishedAt":"2026-12-11T07:00:05.000Z","hasDisplayContent":true,"displayMessage":"$5.00 from Big Fan: love the stream","superChatDetails":{"amountDisplayString":"$5.00","userComment":"love the stream"}},"authorDetails":{"channelId":"UCdef","displayName":"Big Fan"}},
+    {"kind":"youtube#liveChatMessage","id":"yt-del","snippet":{"type":"messageDeletedEvent","publishedAt":"2026-12-11T07:00:06.000Z","messageDeletedDetails":{"deletedMessageId":"yt-msg-1"}},"authorDetails":{"channelId":"UCmod","displayName":"Mod"}},
+    {"kind":"youtube#liveChatMessage","id":"yt-end","snippet":{"type":"chatEndedEvent","publishedAt":"2026-12-11T08:00:00.000Z","hasDisplayContent":false},"authorDetails":{}}
+  ]
+}

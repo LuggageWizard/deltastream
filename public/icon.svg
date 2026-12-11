@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B2342"/><stop offset="1" stop-color="#0E1328"/></linearGradient>
+  <linearGradient id="fg" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFC56B"/><stop offset="1" stop-color="#FF7A45"/></linearGradient>
+  <clipPath id="tri"><path d="M512 214 Q540 214 556 242 L812 704 Q828 734 810 760 Q792 786 760 786 H264 Q232 786 214 760 Q196 734 212 704 L468 242 Q484 214 512 214 Z"/></clipPath></defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
+  <g clip-path="url(#tri)">
+    <rect width="1024" height="1024" fill="url(#fg)"/>
+    <!-- two cuts from the apex split the delta into three streams -->
+    <path d="M512 470 L392 800" stroke="url(#bg)" stroke-width="44" stroke-linecap="round" fill="none"/>
+    <path d="M512 470 L632 800" stroke="url(#bg)" stroke-width="44" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

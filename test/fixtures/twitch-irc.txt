@@ -1,0 +1,8 @@
+@badge-info=subscriber/8;badges=broadcaster/1,subscriber/0;color=#1E90FF;display-name=LuggageWizard;emotes=25:6-10;id=b34ccfc7-4977-403a-8a94-33c6bac34fb8;mod=0;room-id=1337;subscriber=1;tmi-sent-ts=1765440000000;turbo=0;user-id=1337;user-type= :luggagewizard!luggagewizard@luggagewizard.tmi.twitch.tv PRIVMSG #luggagewizard :hello Kappa world
+@badges=;color=;display-name=viewer_1;emotes=;id=aaa-111;tmi-sent-ts=1765440001000;user-id=42 :viewer_1!viewer_1@viewer_1.tmi.twitch.tv PRIVMSG #luggagewizard :ACTION waves at chat
+@badges=;color=#FF0000;display-name=Emoji\sFan;emotes=25:3-7;id=bbb-222;tmi-sent-ts=1765440002000;user-id=43 :emojifan!emojifan@emojifan.tmi.twitch.tv PRIVMSG #luggagewizard :😀😀 Kappa :) semi;colon
+@login=viewer_1;room-id=;target-msg-id=aaa-111;tmi-sent-ts=1765440003000 :tmi.twitch.tv CLEARMSG #luggagewizard :waves at chat
+@room-id=1337;target-user-id=43;tmi-sent-ts=1765440004000 :tmi.twitch.tv CLEARCHAT #luggagewizard :emojifan
+@room-id=1337;tmi-sent-ts=1765440005000 :tmi.twitch.tv CLEARCHAT #luggagewizard
+PING :tmi.twitch.tv
+:tmi.twitch.tv 001 justinfan12345 :Welcome, GLHF!

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Deltastream Overlay</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <!--
+    Single-platform chat overlay for an OBS "Browser" source, e.g.
+      http://localhost:3939/overlay/twitch
+    Optional URL settings:
+      ?fade=30      hide each message 30 seconds after it arrives (0 = never)
+      ?max=20       keep at most 20 messages on screen
+      ?time=1       show timestamps
+    Restyle: change the variables below, or paste CSS into OBS's "Custom CSS" box
+    for the browser source, e.g.  :root { --font-size: 28px; --text: #ffffaa; }
+  -->
+  <style>
+    :root {
+      --font: 'Segoe UI', system-ui, sans-serif;
+      --font-size: 20px;
+      --text: #ffffff;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 4px rgba(0, 0, 0, .7);
+      --line-bg: transparent;           /* e.g. rgba(0,0,0,.45) for boxed lines */
+      --line-gap: 4px;
+      --padding: 8px;
+    }
+    html, body { margin: 0; background: transparent; overflow: hidden; height: 100%; }
+    body { font: 600 var(--font-size)/1.35 var(--font); color: var(--text); text-shadow: var(--shadow); }
+    #list { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--padding); display: flex; flex-direction: column; gap: var(--line-gap); }
+    .line { background: var(--line-bg); border-radius: 6px; padding: 0 4px; overflow-wrap: anywhere; transition: opacity .6s; }
+    .line.gone { opacity: 0; }
+    .line .user { font-weight: 800; }
+    .line .text { margin-left: .25em; }
+    .line.action .text { font-style: italic; }
+    .line .time { opacity: .7; font-size: .7em; margin-right: .35em; }
+    .line img.emote { height: 1.5em; vertical-align: middle; margin: -.3em .05em; }
+    .line .badge, .line .superchat { font-size: .65em; text-transform: uppercase; margin-right: .3em; opacity: .85; }
+  </style>
+</head>
+<body>
+  <div id="list"></div>
+  <script src="/chat-render.js"></script>
+  <script>
+    'use strict';
+    const platform = location.pathname.split('/').filter(Boolean)[1];
+    const q = new URLSearchParams(location.search);
+    const fadeRaw = Number(q.get('fade'));
+    const fadeSec = Number.isFinite(fadeRaw) && fadeRaw > 0 ? Math.min(fadeRaw, 86400) : 0;
+    // ?max must be a sensible whole number: default 25, between 1 and 200.
+    const maxRaw = parseInt(q.get('max'), 10);
+    const max = Number.isFinite(maxRaw) ? Math.min(200, Math.max(1, maxRaw)) : 25;
+    const showTime = q.get('time') === '1';
+    const list = document.getElementById('list');
+
+    function add(msg) {
+      const el = renderLine(msg, { time: showTime, badges: false });
+      list.append(el);
+      while (list.children.length > max) list.firstElementChild.remove();
+      if (fadeSec > 0) {
+        setTimeout(() => el.classList.add('gone'), fadeSec * 1000);
+        setTimeout(() => el.remove(), fadeSec * 1000 + 700);
+      }
+    }
+    connectSocket((m) => {
+      if (m.type === 'hello') {
+        list.replaceChildren();
+        // Show only the last few history lines that are still "fresh".
+        const recent = (m.chat.history[platform] || []).filter((x) => !fadeSec || Date.now() - x.ts < fadeSec * 1000);
+        recent.slice(-max).forEach(add);
+      } else if (m.type === 'chat' && m.event.platform === platform) {
+        const ev = m.event;
+        if (ev.type === 'message') add(ev);
+        // Messages removed by moderators disappear from the overlay too.
+        else if (ev.type === 'delete') list.querySelectorAll(`.line[data-id="${CSS.escape(ev.id || '')}"]`).forEach((e) => e.remove());
+        else if (ev.type === 'delete_user') list.querySelectorAll(`.line[data-user="${CSS.escape(ev.userId || '')}"]`).forEach((e) => e.remove());
+        else if (ev.type === 'clear') list.replaceChildren();
+      }
+    });
+  </script>
+</body>
+</html>
